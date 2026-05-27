@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DocScan → Sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{--bg:#f8f7f4;--sur:#fff;--sur2:#f2f1ee;--bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.18);--tx:#1a1a1a;--tx2:#666;--tx3:#999;--ac:#1a1a2e;--acfg:#a8edcb;--gn:#059669;--gnbg:#f0fdf4;--gnbd:#bbf7d0;--gntx:#166534;--am:#d97706;--ambg:#fffbeb;--ambd:#fde68a;--amtx:#92400e;--rdbg:#fef2f2;--rdbd:#fecaca;--rdtx:#991b1b;--blbg:#eff6ff;--blbd:#bfdbfe;--bltx:#1d4ed8;--r:12px;--rs:8px}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--sur:#1c1c1b;--sur2:#242423;--bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.14);--tx:#f0ede8;--tx2:#999;--tx3:#555}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Thai',sans-serif;min-height:100vh}
+.wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{width:38px;height:38px;background:var(--ac);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--acfg);font-size:18px;flex-shrink:0}
+.tabs{display:flex;gap:3px;background:var(--sur2);border-radius:10px;padding:3px;margin-bottom:20px}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:8px;background:transparent;font-family:'IBM Plex Sans Thai',sans-serif;font-size:12px;font-weight:500;cursor:pointer;color:var(--tx2);transition:all .15s}
+.tab.active{background:var(--sur);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--sur2);border:0.5px solid var(--bd);border-radius:var(--r);padding:13px 15px;margin-bottom:12px}
+.lbl{font-size:11px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:5px;margin-bottom:8px}
+input[type=text],input[type=password]{width:100%;background:var(--sur);border:0.5px solid var(--bd2);border-radius:var(--rs);padding:9px 12px;font-size:13px;font-family:'IBM Plex Mono',monospace;color:var(--tx);outline:none;transition:border-color .15s}
+input:focus{border-color:#3b82f6}
+.hint{font-size:11px;color:var(--tx3);margin-top:5px;line-height:1.5}
+.hint a{color:#3b82f6}
+.hint code{background:var(--sur);border:0.5px solid var(--bd);border-radius:4px;padding:1px 4px;font-size:10px}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.zone{border:1.5px dashed var(--bd2);border-radius:var(--r);padding:16px 10px;text-align:center;cursor:pointer;transition:all .2s;background:var(--sur);position:relative;overflow:hidden;min-height:115px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.zone:hover{border-color:#3b82f6;background:var(--blbg)}
+.zone.has{border-style:solid;border-color:var(--gn);background:var(--gnbg)}
+.zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.zi{font-size:24px;color:var(--tx3);margin-bottom:6px}
+.zone.has .zi{color:var(--gn)}
+.zl{font-size:12px;font-weight:500}
+.zs{font-size:11px;color:var(--tx2);margin-top:2px}
+.zp{width:100%;height:68px;object-fit:cover;border-radius:7px;margin-bottom:5px}
+.atts{margin-bottom:12px}
+.att-t{font-size:11px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;gap:4px}
+.att{background:var(--sur2);border:0.5px solid var(--bd);border-radius:8px;padding:7px 10px;display:flex;align-items:center;gap:9px;margin-top:5px}
+.atth{width:38px;height:30px;border-radius:5px;background:var(--sur);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.atth img{width:100%;height:100%;object-fit:cover}
+.atti{flex:1;min-width:0}
+.attn{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attsz{font-size:10px;color:var(--tx3);margin-top:1px}
+.btn{width:100%;padding:12px;background:var(--ac);color:var(--acfg);border:none;border-radius:var(--r);font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;margin-bottom:10px}
+.btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btng{width:100%;padding:12px;background:var(--gn);color:#fff;border:none;border-radius:var(--r);font-family:'IBM Plex Sans Thai',sans-serif;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;margin-top:4px}
+.btng:hover:not(:disabled){background:#047857;transform:translateY(-1px)}
+.btng:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btnsm{height:34px;padding:0 11px;background:var(--sur);border:0.5px solid var(--bd2);border-radius:var(--rs);cursor:pointer;color:var(--tx2);font-size:12px;display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:'IBM Plex Sans Thai',sans-serif;transition:all .15s;flex-shrink:0}
+.btnsm:hover{color:var(--tx)}
+.btnsm.copied{color:var(--gntx);border-color:var(--gnbd);background:var(--gnbg)}
+.row{display:flex;gap:6px}
+.row input{flex:1}
+.status{display:none;align-items:center;gap:8px;padding:10px 13px;border-radius:var(--rs);font-size:12px;margin-bottom:10px}
+.status.loading{display:flex;background:var(--blbg);color:var(--bltx);border:0.5px solid var(--blbd)}
+.status.success{display:flex;background:var(--gnbg);color:var(--gntx);border:0.5px solid var(--gnbd)}
+.status.error{display:flex;background:var(--rdbg);color:var(--rdtx);border:0.5px solid var(--rdbd)}
+.sp{width:13px;height:13px;border:2px solid rgba(29,78,216,.2);border-top-color:#1d4ed8;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ecard{background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.ehead{padding:9px 13px;background:var(--sur2);border-bottom:0.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.erow{display:grid;grid-template-columns:115px 1fr;border-bottom:0.5px solid var(--bd)}
+.erow:last-child{border-bottom:none}
+.ekey{padding:8px 12px;font-size:11px;color:var(--tx2);background:var(--sur2);border-right:0.5px solid var(--bd);display:flex;align-items:center;gap:5px}
+.mdot{width:6px;height:6px;border-radius:50%;background:var(--am);flex-shrink:0}
+.eval{padding:3px 7px;display:flex;align-items:center}
+.eval input{border:none;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--tx);width:100%;outline:none;padding:5px;border-radius:6px;transition:background .15s}
+.eval input:focus{background:var(--sur2)}
+.eval input.empty{background:var(--ambg);color:var(--amtx)}
+.eval input.empty::placeholder{color:var(--am);opacity:.7}
+.mbadge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.mbadge.has{background:var(--ambg);color:var(--amtx);border:0.5px solid var(--ambd)}
+.mbadge.ok{background:var(--gnbg);color:var(--gntx);border:0.5px solid var(--gnbd)}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-id{background:#ede9fe;color:#5b21b6}
+.tag-bk{background:var(--blbg);color:#1e40af}
+.msum{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;margin-bottom:4px;font-size:12px}
+.spr{background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);overflow:hidden;margin-top:12px}
+.spbar{padding:8px 13px;background:#e8f5e9;border-bottom:0.5px solid #c8e6c9;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:#2e7d32}
+.sptbl{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+.sptbl th{padding:6px 8px;background:#f1f8e9;color:#558b2f;font-weight:500;text-align:left;border-bottom:0.5px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sptbl td{padding:6px 8px;border-bottom:0.5px solid var(--bd);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sptbl tr:last-child td{border-bottom:none}
+.sptbl .nr td{animation:fr .7s ease}
+.sptbl td.em{color:var(--am);background:var(--ambg);font-style:italic}
+@keyframes fr{from{background:#bbf7d0}to{background:transparent}}
+.step-guide{background:var(--sur);border:0.5px solid var(--bd);border-radius:var(--r);overflow:hidden}
+.si{display:flex;gap:13px;padding:14px 15px;border-bottom:0.5px solid var(--bd);align-items:flex-start}
+.si:last-child{border-bottom:none}
+.sn{width:22px;height:22px;border-radius:50%;background:var(--ac);color:var(--acfg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.st{font-size:13px;font-weight:500;margin-bottom:4px}
+.sd{font-size:12px;color:var(--tx2);line-height:1.6}
+.sd a{color:#3b82f6}
+pre{background:var(--sur2);border:0.5px solid var(--bd);border-radius:8px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--tx);line-height:1.7;overflow-x:auto;margin-top:8px;white-space:pre;position:relative}
+.cpbtn{position:absolute;top:7px;right:7px;background:var(--sur);border:0.5px solid var(--bd2);border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;color:var(--tx2);font-family:'IBM Plex Sans Thai',sans-serif}
+.hi{background:var(--sur2);border:0.5px solid var(--bd);border-radius:10px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.es{text-align:center;padding:36px 20px;color:var(--tx2);font-size:13px}
+.es i{font-size:28px;display:block;margin-bottom:8px;opacity:.3}
+@media(max-width:480px){.wrap{padding:16px 12px 50px}.erow{grid-template-columns:100px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <div class="logo"><i class="ti ti-scan"></i></div>
+  <div>
+    <div style="font-size:17px;font-weight:500">DocScan → Sheets</div>
+    <div style="font-size:12px;color:var(--tx2)">สแกนเอกสาร → AI วิเคราะห์ → บันทึก Google Sheet</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('upload',this)"><i class="ti ti-upload" style="font-size:13px;vertical-align:-2px"></i> อัพโหลด</button>
+  <button class="tab" onclick="showTab('history',this)"><i class="ti ti-clock" style="font-size:13px;vertical-align:-2px"></i> ประวัติ</button>
+  <button class="tab" onclick="showTab('admin',this)"><i class="ti ti-lock" style="font-size:13px;vertical-align:-2px"></i> Admin</button>
+</div>
+
+<!-- UPLOAD TAB -->
+<div id="tab-upload">
+  <div class="upload-grid">
+    <div class="zone" id="zone-id">
+      <input type="file" accept="image/*,.pdf" id="file-id" onchange="handleFile('id',this)" aria-label="อัพโหลดบัตรประชาชน">
+      <i class="ti ti-id zi"></i>
+      <div class="zl">บัตรประชาชน</div>
+      <div class="zs">JPG, PNG, PDF</div>
+    </div>
+    <div class="zone" id="zone-bank">
+      <input type="file" accept="image/*,.pdf" id="file-bank" onchange="handleFile('bank',this)" aria-label="อัพโหลดสมุดธนาคาร">
+      <i class="ti ti-building-bank zi"></i>
+      <div class="zl">หน้าสมุดธนาคาร</div>
+      <div class="zs">JPG, PNG, PDF</div>
+    </div>
+  </div>
+  <div id="attachments"></div>
+  <button class="btn" id="extract-btn" onclick="doScan()" disabled>
+    <i class="ti ti-sparkles"></i> วิเคราะห์และบันทึก
+  </button>
+  <div class="status" id="status">
+    <div class="sp" id="spin" style="display:none"></div>
+    <span id="smsg"></span>
+  </div>
+  <div id="edit-area"></div>
+  <div id="sheet-preview"></div>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" style="display:none">
+  <div id="history-list"><div class="es"><i class="ti ti-inbox"></i>ยังไม่มีประวัติ</div></div>
+</div>
+
+<!-- ADMIN TAB -->
+<div id="tab-admin" style="display:none">
+  <div id="admin-lock">
+    <div class="card" style="text-align:center;padding:24px">
+      <i class="ti ti-lock" style="font-size:32px;color:var(--tx3);margin-bottom:12px;display:block"></i>
+      <div style="font-size:14px;font-weight:500;margin-bottom:4px">Admin เท่านั้น</div>
+      <div style="font-size:12px;color:var(--tx2);margin-bottom:16px">กรอกรหัสผ่านเพื่อแก้ไขการตั้งค่า</div>
+      <input type="password" id="admin-pass" placeholder="รหัสผ่าน" style="margin-bottom:10px" onkeydown="if(event.key==='Enter')checkAdmin()">
+      <button class="btn" onclick="checkAdmin()" style="margin-bottom:0">เข้าสู่ระบบ Admin</button>
+    </div>
+  </div>
+  <div id="admin-panel" style="display:none">
+    <div class="card">
+      <div class="lbl"><i class="ti ti-webhook"></i> Webhook URL (Apps Script)</div>
+      <input type="text" id="webhook-url" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="hint">URL จากการ Deploy Apps Script</div>
+    </div>
+    <button class="btng" onclick="saveConfig()"><i class="ti ti-device-floppy"></i> บันทึกการตั้งค่า</button>
+    <div id="save-ok" style="font-size:12px;color:var(--gntx);margin-top:8px;display:none">✓ บันทึกแล้ว</div>
+
+    <div style="margin-top:20px">
+      <div class="lbl" style="margin-bottom:12px"><i class="ti ti-book"></i> ขั้นตอนตั้งค่า Apps Script</div>
+      <div class="step-guide">
+        <div class="si">
+          <div class="sn">1</div>
+          <div>
+            <div class="st">สร้าง Apps Script</div>
+            <div class="sd">ไปที่ <a href="https://script.google.com" target="_blank">script.google.com</a> → New project → วางโค้ดด้านล่าง</div>
+            <pre id="gs-code">// วางโค้ดจากปุ่ม "คัดลอกโค้ด" ด้านล่างนี้
+// แล้วแก้ค่า SHEET_ID และ FOLDER_ID ด้านบนของไฟล์
+<button class="cpbtn" onclick="copyGS()">คัดลอกโค้ด</button></pre>
+          </div>
+        </div>
+        <div class="si">
+          <div class="sn">2</div>
+          <div>
+            <div class="st">ใส่ Gemini API Key ใน Script Properties</div>
+            <div class="sd">
+              ใน Apps Script → <strong>Project Settings</strong> → <strong>Script Properties</strong> → Add property<br>
+              Property name: <code style="background:var(--sur2);padding:1px 5px;border-radius:4px;font-size:11px">GEMINI_KEY</code><br>
+              Value: ใส่ API Key จาก <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a><br><br>
+              <strong>วิธีนี้ API Key ซ่อนอยู่ใน Google Server ไม่โชว์ในไฟล์ HTML</strong>
+            </div>
+          </div>
+        </div>
+        <div class="si">
+          <div class="sn">3</div>
+          <div>
+            <div class="st">แก้ค่าใน Apps Script</div>
+            <div class="sd">เปิดไฟล์ที่วางโค้ด → แก้ค่า<br>
+              <code style="background:var(--sur2);padding:1px 5px;border-radius:4px;font-size:11px">SHEET_ID</code> = ID ของ Google Sheet<br>
+              <code style="background:var(--sur2);padding:1px 5px;border-radius:4px;font-size:11px">FOLDER_ID</code> = ID ของ Drive Folder (หรือเว้นว่าง)
+            </div>
+          </div>
+        </div>
+        <div class="si">
+          <div class="sn">4</div>
+          <div>
+            <div class="st">Deploy เป็น Web App</div>
+            <div class="sd">Deploy → New deployment → Web app<br>
+              Execute as: <strong>Me</strong><br>
+              Who has access: <strong>Anyone</strong><br>
+              → Deploy → คัดลอก URL มาวางข้างบน</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const ADMIN_PW = '1234'; // เปลี่ยนรหัสผ่านได้ที่นี่
+const S = { idFile:null, bankFile:null, idB64:null, bankB64:null, history:[], lastData:null };
+
+function getConfig() {
+  return { webhook: localStorage.getItem('cfg_webhook') || '' };
+}
+
+function showTab(n,b) {
+  ['upload','history','admin'].forEach(t => document.getElementById('tab-'+t).style.display = t===n?'block':'none');
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+}
+
+function checkAdmin() {
+  if (document.getElementById('admin-pass').value === ADMIN_PW) {
+    document.getElementById('admin-lock').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    document.getElementById('webhook-url').value = getConfig().webhook;
+  } else { alert('รหัสผ่านไม่ถูกต้อง'); }
+}
+
+function saveConfig() {
+  localStorage.setItem('cfg_webhook', document.getElementById('webhook-url').value.trim());
+  const el = document.getElementById('save-ok');
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2500);
+}
+
+function handleFile(type, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const b64 = e.target.result.split(',')[1];
+    if (type==='id') { S.idFile=file; S.idB64=b64; } else { S.bankFile=file; S.bankB64=b64; }
+    const zone = document.getElementById('zone-'+type);
+    zone.classList.add('has');
+    const old = zone.querySelector('.zp'); if(old) old.remove();
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img'); img.className='zp'; img.src=e.target.result;
+      zone.insertBefore(img, zone.querySelector('.zi'));
+    }
+    zone.querySelector('.zl').textContent = file.name.length>16 ? file.name.slice(0,13)+'…' : file.name;
+    renderAtts(); updateBtn();
+  };
+  reader.readAsDataURL(file);
+}
+
+function fmtSz(b) { return b>1048576?(b/1048576).toFixed(1)+' MB':(b/1024).toFixed(0)+' KB'; }
+
+function renderAtts() {
+  const el = document.getElementById('attachments');
+  const items = [];
+  if (S.idFile) items.push({file:S.idFile, label:'บัตรประชาชน', tag:'id', b64:S.idB64, mime:S.idFile.type});
+  if (S.bankFile) items.push({file:S.bankFile, label:'สมุดธนาคาร', tag:'bank', b64:S.bankB64, mime:S.bankFile.type});
+  if (!items.length) { el.innerHTML=''; return; }
+  el.innerHTML = '<div class="atts"><div class="att-t"><i class="ti ti-paperclip"></i> ไฟล์แนบ</div>' +
+    items.map(({file,label,tag,b64,mime}) => `<div class="att">
+      <div class="atth">${mime.startsWith('image/')?`<img src="data:${mime};base64,${b64}" alt="${label}">`:'<i class="ti ti-file" style="font-size:16px;color:var(--tx3)"></i>'}</div>
+      <div class="atti"><div class="attn">${file.name}</div><div class="attsz">${label} · ${fmtSz(file.size)}</div></div>
+      <button onclick="removeFile('${tag}')" style="background:none;border:none;cursor:pointer;color:var(--tx2);font-size:15px;padding:4px" aria-label="ลบ"><i class="ti ti-x"></i></button>
+    </div>`).join('') + '</div>';
+}
+
+function removeFile(type) {
+  if (type==='id') { S.idFile=null; S.idB64=null; const f=document.getElementById('file-id'); if(f) f.value=''; }
+  else { S.bankFile=null; S.bankB64=null; const f=document.getElementById('file-bank'); if(f) f.value=''; }
+  const zone = document.getElementById('zone-'+type);
+  zone.classList.remove('has');
+  const old = zone.querySelector('.zp'); if(old) old.remove();
+  zone.querySelector('.zl').textContent = type==='id'?'บัตรประชาชน':'หน้าสมุดธนาคาร';
+  renderAtts(); updateBtn();
+}
+
+function updateBtn() { document.getElementById('extract-btn').disabled = !(S.idFile||S.bankFile); }
+
+function setStatus(type, msg) {
+  const bar = document.getElementById('status');
+  bar.className = 'status '+type;
+  document.getElementById('spin').style.display = type==='loading'?'block':'none';
+  document.getElementById('smsg').textContent = msg;
+}
+
+function cntMiss(data) {
+  let n=0;
+  if(data.id) Object.values(data.id).forEach(v=>{if(!v||!v.trim())n++;});
+  if(data.bank) Object.values(data.bank).forEach(v=>{if(!v||!v.trim())n++;});
+  return n;
+}
+function cntSecMiss(obj) { return Object.values(obj).filter(v=>!v||!v.trim()).length; }
+
+function buildForm(data) {
+  let html='';
+  if (data.id) {
+    const rows = Object.entries(data.id).map(([k,v])=>{
+      const e=!v||!v.trim();
+      return `<div class="erow"><div class="ekey">${e?'<span class="mdot"></span>':''}<span>${k}</span></div>
+        <div class="eval"><input type="text" data-section="id" data-key="${k}" value="${v||''}" class="${e?'empty':''}" placeholder="${e?'กรอกเพิ่ม…':''}" oninput="onFC(this)"></div></div>`;
+    }).join('');
+    const n=cntSecMiss(data.id);
+    html+=`<div class="ecard"><div class="ehead"><span class="tag tag-id"><i class="ti ti-id"></i> บัตรประชาชน</span><span class="mbadge ${n>0?'has':'ok'}" id="miss-id">${n>0?n+' ช่องขาด':'ครบ'}</span></div><div>${rows}</div></div>`;
+  }
+  if (data.bank) {
+    const rows = Object.entries(data.bank).map(([k,v])=>{
+      const e=!v||!v.trim();
+      return `<div class="erow"><div class="ekey">${e?'<span class="mdot"></span>':''}<span>${k}</span></div>
+        <div class="eval"><input type="text" data-section="bank" data-key="${k}" value="${v||''}" class="${e?'empty':''}" placeholder="${e?'กรอกเพิ่ม…':''}" oninput="onFC(this)"></div></div>`;
+    }).join('');
+    const n=cntSecMiss(data.bank);
+    html+=`<div class="ecard"><div class="ehead"><span class="tag tag-bk"><i class="ti ti-building-bank"></i> บัญชีธนาคาร</span><span class="mbadge ${n>0?'has':'ok'}" id="miss-bank">${n>0?n+' ช่องขาด':'ครบ'}</span></div><div>${rows}</div></div>`;
+  }
+  const total=cntMiss(data);
+  html+=`<div class="msum"><div id="msum-txt" style="font-size:12px;color:var(--tx2)">${total>0
+    ?`<i class="ti ti-alert-triangle" style="color:var(--am);font-size:13px;vertical-align:-2px"></i> ยังว่าง <strong style="color:var(--amtx)">${total} ช่อง</strong> — แก้ไขได้ก่อนบันทึก`
+    :`<i class="ti ti-circle-check" style="color:var(--gn);font-size:13px;vertical-align:-2px"></i> <span style="color:var(--gntx)">ข้อมูลครบทุกช่อง</span>`}</div></div>
+  <button class="btng" id="send-btn" onclick="doSend()"><i class="ti ti-table-export"></i> ยืนยันและบันทึกลง Google Sheet</button>`;
+  return html;
+}
+
+function onFC(input) {
+  const sec=input.dataset.section, key=input.dataset.key, val=input.value.trim();
+  if(!S.lastData[sec]) S.lastData[sec]={};
+  S.lastData[sec][key]=val;
+  input.className=val?'':'empty';
+  input.placeholder=val?'':'กรอกเพิ่ม…';
+  updateMiss();
+}
+
+function updateMiss() {
+  const total=cntMiss(S.lastData);
+  const el=document.getElementById('msum-txt');
+  if(el) el.innerHTML=total>0
+    ?`<i class="ti ti-alert-triangle" style="color:var(--am);font-size:13px;vertical-align:-2px"></i> ยังว่าง <strong style="color:var(--amtx)">${total} ช่อง</strong>`
+    :`<i class="ti ti-circle-check" style="color:var(--gn);font-size:13px;vertical-align:-2px"></i> <span style="color:var(--gntx)">ข้อมูลครบทุกช่อง</span>`;
+  ['id','bank'].forEach(sec=>{
+    const b=document.getElementById('miss-'+sec);
+    if(b&&S.lastData[sec]){const n=cntSecMiss(S.lastData[sec]);b.textContent=n>0?n+' ช่องขาด':'ครบ';b.className='mbadge '+(n>0?'has':'ok');}
+  });
+}
+
+async function doScan() {
+  const cfg = getConfig();
+  if (!cfg.webhook) { alert('กรุณาตั้งค่า Webhook URL ใน Admin ก่อน'); return; }
+  document.getElementById('extract-btn').disabled = true;
+  document.getElementById('edit-area').innerHTML = '';
+  document.getElementById('sheet-preview').innerHTML = '';
+  setStatus('loading', 'กำลังส่งรูปให้ AI วิเคราะห์…');
+
+  // ส่งรูปไป Apps Script เพื่อวิเคราะห์
+  const payload = {
+    analyzeOnly: true,
+    idImage: S.idB64||null, idMime: S.idFile?.type||'image/jpeg', idFileName: S.idFile?.name||'id_card.jpg',
+    bankImage: S.bankB64||null, bankMime: S.bankFile?.type||'image/jpeg', bankFileName: S.bankFile?.name||'bank.jpg'
+  };
+
+  try {
+    const res = await fetch(cfg.webhook + '?callback=cb', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    const resp = await res.json();
+    if (!resp.ok) throw new Error(resp.error || 'Apps Script error');
+    S.lastData = resp.extracted || {};
+    const missing = cntMiss(S.lastData);
+    setStatus(missing>0?'loading':'success',
+      missing>0 ? `พบ ${missing} ช่องที่ข้อมูลไม่ครบ — กรอกเพิ่มก่อนบันทึกได้เลย` : 'วิเคราะห์สำเร็จ ข้อมูลครบทุกช่อง');
+    document.getElementById('edit-area').innerHTML = buildForm(S.lastData);
+  } catch(e) {
+    setStatus('error', 'เกิดข้อผิดพลาด: ' + e.message);
+  }
+  document.getElementById('extract-btn').disabled = false;
+}
+
+async function doSend() {
+  const cfg = getConfig();
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite"></div> กำลังบันทึก…';
+  setStatus('loading', 'กำลังส่งข้อมูลและรูปลง Google Sheet…');
+
+  const payload = {
+    analyzeOnly: false,
+    id: S.lastData?.id||null, bank: S.lastData?.bank||null,
+    idImage: S.idB64||null, idMime: S.idFile?.type||'image/jpeg', idFileName: S.idFile?.name||'id_card.jpg',
+    bankImage: S.bankB64||null, bankMime: S.bankFile?.type||'image/jpeg', bankFileName: S.bankFile?.name||'bank.jpg'
+  };
+
+  try {
+    const res = await fetch(cfg.webhook + '?callback=cb', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'text/plain' }
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error||'Script error');
+    const name = ((S.lastData?.id?.['ชื่อ']||'')+' '+(S.lastData?.id?.['นามสกุล']||'')).trim() || S.lastData?.bank?.['ชื่อบัญชี'] || 'ไม่ระบุ';
+    const remaining = cntMiss(S.lastData);
+    addHistory(name, remaining);
+    showPreview(S.lastData);
+    setStatus('success', '✓ บันทึก "'+name+'" ลง Google Sheet สำเร็จ'+(remaining>0?` (ว่าง ${remaining} ช่อง)`:''));
+    btn.innerHTML = '<i class="ti ti-check"></i> บันทึกสำเร็จ';
+    btn.style.background = '#6b7280';
+  } catch(e) {
+    setStatus('error', 'บันทึกไม่สำเร็จ: '+e.message);
+    btn.disabled=false;
+    btn.innerHTML='<i class="ti ti-table-export"></i> ลองอีกครั้ง';
+  }
+}
+
+function showPreview(data) {
+  const id=data?.id||{}, bank=data?.bank||{};
+  const now=new Date().toLocaleDateString('th-TH');
+  const cols=[now,id['คำนำหน้า']||'',id['ชื่อ']||'',id['นามสกุล']||'',id['เลขบัตรประชาชน']||'',bank['ธนาคาร']||'',bank['เลขบัญชี']||''];
+  const heads=['วันที่','คำนำหน้า','ชื่อ','นามสกุล','เลขบัตร','ธนาคาร','เลขบัญชี','…'];
+  document.getElementById('sheet-preview').innerHTML=`<div class="spr"><div class="spbar"><i class="ti ti-table" style="font-size:15px"></i> ตัวอย่างข้อมูลใน Sheet</div>
+    <div style="overflow-x:auto"><table class="sptbl">
+      <thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>
+        <tr><td colspan="8" style="color:var(--tx3);font-family:'IBM Plex Sans Thai',sans-serif;padding:5px 8px">— แถวก่อนหน้า —</td></tr>
+        <tr class="nr">${cols.map(c=>`<td class="${!c?'em':''}">${c||'(ว่าง)'}</td>`).join('')}<td style="color:var(--tx3)">🔗</td></tr>
+      </tbody>
+    </table></div></div>`;
+}
+
+function addHistory(name, missing) {
+  S.history.unshift({name:name||'ไม่ระบุ',time:new Date().toLocaleString('th-TH'),hasId:!!S.idFile,hasBank:!!S.bankFile,missing});
+  renderHistory();
+}
+
+function renderHistory() {
+  const el=document.getElementById('history-list');
+  if(!S.history.length){el.innerHTML='<div class="es"><i class="ti ti-inbox"></i>ยังไม่มีประวัติ</div>';return;}
+  el.innerHTML=S.history.map(h=>`<div class="hi">
+    <div><div style="font-size:13px;font-weight:500">${h.name}</div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:2px">${h.time}${h.missing>0?` · <span style="color:var(--am)">${h.missing} ช่องว่าง</span>`:' · <span style="color:var(--gn)">ครบ</span>'}</div></div>
+    <div style="display:flex;gap:4px">${h.hasId?'<span class="tag tag-id">บัตรฯ</span>':''}${h.hasBank?'<span class="tag tag-bk">ธนาคาร</span>':''}</div>
+  </div>`).join('');
+}
+
+const GS_CODE = `// ============================================================
+// DocScan → Sheets : Google Apps Script (ฟรี ไม่ต้องมี API Key ใน HTML)
+// ============================================================
+
+const SHEET_ID  = 'YOUR_SHEET_ID_HERE';  // ← แก้ตรงนี้
+const FOLDER_ID = '';                     // ← แก้ตรงนี้ (หรือเว้นว่าง)
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+
+    // วิเคราะห์รูปด้วย Gemini (ฟรี ผ่าน Apps Script)
+    const extracted = data.analyzeOnly || !data.id
+      ? analyzeImages(data)
+      : (data.id || data.bank ? { id: data.id, bank: data.bank } : analyzeImages(data));
+
+    if (data.analyzeOnly) {
+      return ok({ extracted });
+    }
+
+    // บันทึกรูปลง Drive
+    const folder = FOLDER_ID
+      ? DriveApp.getFolderById(FOLDER_ID)
+      : DriveApp.getRootFolder();
+
+    let idUrl = '', bankUrl = '';
+    if (data.idImage) {
+      const b = Utilities.newBlob(Utilities.base64Decode(data.idImage), data.idMime||'image/jpeg', data.idFileName||'id_card.jpg');
+      const f = folder.createFile(b);
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      idUrl = f.getUrl();
+    }
+    if (data.bankImage) {
+      const b = Utilities.newBlob(Utilities.base64Decode(data.bankImage), data.bankMime||'image/jpeg', data.bankFileName||'bank.jpg');
+      const f = folder.createFile(b);
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      bankUrl = f.getUrl();
+    }
+
+    // เขียนลง Sheet
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    const sheet = ss.getSheetByName('Sheet1') || ss.getSheets()[0];
+    if (sheet.getLastRow() === 0) {
+      const h = ['วันที่','คำนำหน้า','ชื่อ','นามสกุล','เลขบัตรประชาชน','วันเกิด','ที่อยู่','ธนาคาร','ชื่อบัญชี','เลขบัญชี','ประเภทบัญชี','สาขา','ไฟล์บัตรประชาชน','ไฟล์สมุดธนาคาร'];
+      sheet.appendRow(h);
+      sheet.getRange(1,1,1,h.length).setFontWeight('bold').setBackground('#f3f4f6');
+    }
+    const id = extracted.id||{}, bank = extracted.bank||{};
+    sheet.appendRow([
+      new Date().toLocaleString('th-TH'),
+      id['คำนำหน้า']||'', id['ชื่อ']||'', id['นามสกุล']||'',
+      id['เลขบัตรประชาชน']||'', id['วันเกิด']||'', id['ที่อยู่']||'',
+      bank['ธนาคาร']||'', bank['ชื่อบัญชี']||'', bank['เลขบัญชี']||'',
+      bank['ประเภทบัญชี']||'', bank['สาขา']||'',
+      idUrl, bankUrl
+    ]);
+    return ok({ extracted });
+
+  } catch(err) {
+    return ok({ error: err.message });
+  }
+}
+
+function analyzeImages(data) {
+  const parts = [];
+  if (data.idImage)   parts.push({ inlineData: { mimeType: data.idMime||'image/jpeg', data: data.idImage } });
+  if (data.bankImage) parts.push({ inlineData: { mimeType: data.bankMime||'image/jpeg', data: data.bankImage } });
+  const docTypes = [];
+  if (data.idImage)   docTypes.push('Thai national ID card');
+  if (data.bankImage) docTypes.push('Thai bank account book');
+  parts.push({ text: \`Extract all information from these documents (\${docTypes.join(' and ')}).
+Return ONLY valid JSON, no markdown:
+{\${data.idImage?'"id":{"เลขบัตรประชาชน":"","คำนำหน้า":"","ชื่อ":"","นามสกุล":"","วันเกิด":"","ที่อยู่":""}':''}
+\${data.idImage&&data.bankImage?',':''}
+\${data.bankImage?'"bank":{"ธนาคาร":"","ชื่อบัญชี":"","เลขบัญชี":"","ประเภทบัญชี":"","สาขา":""}':''}}
+Fill values exactly. Empty string if not visible.\` });
+
+  const key = PropertiesService.getScriptProperties().getProperty('GEMINI_KEY');
+  if (!key) throw new Error('ยังไม่ได้ตั้งค่า GEMINI_KEY ใน Script Properties');
+
+  const res = UrlFetchApp.fetch(
+    \`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=\${key}\`,
+    { method:'post', contentType:'application/json', payload: JSON.stringify({ contents:[{ parts }] }), muteHttpExceptions:true }
+  );
+  const json = JSON.parse(res.getContentText());
+  if (json.error) throw new Error(json.error.message);
+  let text = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+  text = text.replace(/\`\`\`json|\`\`\`/g,'').trim();
+  try { return JSON.parse(text); } catch { return {}; }
+}
+
+function ok(data) {
+  return ContentService.createTextOutput(JSON.stringify({ ok:true, ...data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+function copyGS() {
+  navigator.clipboard.writeText(GS_CODE).then(() => {
+    const btn = document.querySelector('.cpbtn');
+    btn.textContent = '✓ คัดลอกแล้ว';
+    setTimeout(() => btn.textContent = 'คัดลอกโค้ด', 2500);
+  });
+}
+</script>
+</body>
+</html>
